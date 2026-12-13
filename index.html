@@ -302,14 +302,6 @@ body.editing .bhint{display:none}
 .castscene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .castscene img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .castscene .casthint{position:absolute;left:10px;bottom:8px;z-index:2;font-family:var(--pixel);font-size:10px;color:#9a958b;pointer-events:none}
-.tryst{position:relative;background:#000;border:2px solid var(--ink);aspect-ratio:4/3;overflow:hidden;box-shadow:6px 6px 0 rgba(0,0,0,.45)}
-.tryst .mir{position:absolute;inset:0;transform:scaleX(-1)}
-.tryst video,.tryst canvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill}
-.trymsg{position:absolute;left:0;right:0;bottom:12px;z-index:2;text-align:center;font-family:var(--pixel);font-size:11px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;padding:0 12px}
-.tryctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
-.trysw{display:flex;gap:7px;margin-left:auto}
-.trysw button{width:22px;height:22px;border:2px solid var(--ink);padding:0;cursor:pointer;background:var(--c)}
-.trysw button.on{outline:3px solid var(--red);outline-offset:2px}
 </style>
 </head>
 <body data-page="about">
@@ -595,7 +587,7 @@ function startTrail(w){
     g.globalAlpha = 1; requestAnimationFrame(frame);
   })(performance.now());
 }
-/* ---- Voronoi Orthopaedic Cast: turntable viewer + hand-tracked camera try-on ---- */
+/* ---- Voronoi Orthopaedic Cast: rotating 3D viewer ---- */
 const THREE_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 let threeP = null;
 function loadThree(){
@@ -620,11 +612,10 @@ function castGeometry(T){
   g.computeVertexNormals();
   return g;
 }
-const CAST_COLORS = [['Mint', '#73cdb5'], ['Orange', '#ff6a2b'], ['Cream', '#efe7d6'], ['Red', '#d4283f'], ['Gold', '#f0d56a']];
 
 function castBody(p){
   return `<div class="castscene" aria-label="Rotating 3D model of the cast"><canvas></canvas><span class="casthint">DRAG TO ROTATE</span></div>
-  <div class="vinfo castinfo"><div class="tl">Built with</div><div class="tchips"><span>Computational design</span><span>Voronoi lattice</span><span>FDM 3D printing</span><span>MediaPipe</span><span>three.js</span></div>
+  <div class="vinfo castinfo"><div class="tl">Built with</div><div class="tchips"><span>Computational design</span><span>Voronoi lattice</span><span>FDM 3D printing</span><span>three.js</span></div>
   <p>A waterproof, ventilated cast for the hand and forearm, printed in two halves. An open Voronoi lattice replaces plaster and padding, so water drains straight through.</p>
   <dl class="spec">
   <div><dt>Form</dt><dd>220 mm shell from the knuckles to mid-forearm, with a thumb notch, built from the wearer\u2019s own measurements</dd></div>
@@ -634,15 +625,12 @@ function castBody(p){
   <div><dt>Biomimicry</dt><dd>Cell size and strut width follow the load, like trabecular bone (Wolff\u2019s law): dense where stress is high, open where it is low</dd></div>
   <div><dt>Closure</dt><dd>Six cable-tie flanges. Cut the ties to take it off, like a normal cast</dd></div>
   <div><dt>Material</dt><dd>Prototype in PLA+, with PETG or nylon intended for production</dd></div>
-  </dl>
-  <a class="vlink" href="#" id="tryon">[ Try it on ]</a><span class="px pst" style="margin-top:6px">Allow camera access when asked. Video stays on your device.</span></div>`;
+  </dl></div>`;
 }
 
 /* rotating turntable inside the project window */
 function initCast(w){
   const host = w.querySelector('.castscene'), cv = host.querySelector('canvas');
-  const link = w.querySelector('#tryon');
-  if(link) link.addEventListener('click', e => { e.preventDefault(); openTryOn(); });
   loadThree().then(T => {
     if(!w.isConnected) return;
     const renderer = new T.WebGLRenderer({canvas: cv, antialias: true, alpha: true});
@@ -679,142 +667,6 @@ function initCast(w){
   }).catch(() => { host.innerHTML = `<img src="data:image/webp;base64,${CASTTHUMB}" alt="The cast">`; });
 }
 
-/* camera try-on window */
-function tryMsg(err){
-  const n = err && err.name, m = String((err && err.message) || '');
-  if(n === 'NotAllowedError' || n === 'SecurityError') return 'Camera blocked. Allow camera access, then reopen this window.';
-  if(n === 'NotFoundError' || n === 'OverconstrainedError') return 'No camera found on this device.';
-  if(n === 'ThreeError') return '3D engine failed to load. Check your connection.';
-  if(/getUserMedia|mediaDevices/i.test(m)) return 'This browser cannot open the camera here.';
-  return 'Hand tracking failed to load. Check your connection and reopen.';
-}
-function openTryOn(){
-  if(full){ full.remove(); full = null; }
-  const w = document.createElement('div');
-  w.className = 'win pop vastra'; w.style.zIndex = ++z + 50;
-  w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Try it on');
-  w.innerHTML = `<div class="bar"><span class="sp"></span><span class="t">try_it_on</span><button aria-label="Close"></button></div>
-  <div class="body"><div class="tryst"><div class="mir"><video playsinline muted></video><canvas></canvas></div><div class="trymsg">Starting camera\u2026</div></div>
-  <div class="tryctl"><button class="pbtn" type="button" data-a="flip">Flip hand</button><button class="pbtn" type="button" data-a="snap">Save photo</button><span class="trysw">${CAST_COLORS.map((c, i) => `<button type="button" aria-label="${c[0]}" data-c="${c[1]}" style="--c:${c[1]}" class="${i ? '' : 'on'}"></button>`).join('')}</span></div>
-  <p class="px pst" style="margin:10px 0 0">Works with either hand. Keep your forearm in frame. If the cast looks back to front, press Flip hand.</p></div>`;
-  document.body.appendChild(w); full = w;
-  const c = w.querySelector('.bar button'); c.onclick = () => { w.remove(); full = null; }; c.focus();
-  makeDrag(w, w.querySelector('.bar'));
-  runTryOn(w).catch(err => { const m = w.querySelector('.trymsg'); if(m) m.textContent = tryMsg(err); if(w.__stop) w.__stop(); });
-}
-async function runTryOn(w){
-  const stage = w.querySelector('.tryst'), vid = stage.querySelector('video'), cv = stage.querySelector('canvas'), msg = stage.querySelector('.trymsg');
-  let stream = null, lm = null, renderer = null, raf = 0, flip = false, tint = CAST_COLORS[0][1], vw = 0, vh = 0;
-  const tracks = [];
-  const stop = () => {
-    cancelAnimationFrame(raf);
-    if(stream) stream.getTracks().forEach(t => t.stop());
-    try{ lm && lm.close(); }catch(_){}
-    try{ renderer && renderer.dispose(); }catch(_){}
-    stream = null; lm = null; renderer = null;
-  };
-  w.__stop = stop;
-  w.addEventListener('click', e => {
-    const b = e.target.closest('button'); if(!b) return;
-    if(b.dataset.c){
-      tint = b.dataset.c; tracks.forEach(t => t.mat.color.set(tint));
-      w.querySelectorAll('.trysw button').forEach(x => x.classList.toggle('on', x === b));
-    } else if(b.dataset.a === 'flip'){
-      flip = !flip;
-    } else if(b.dataset.a === 'snap' && vw){
-      const c = document.createElement('canvas'); c.width = vw; c.height = vh;
-      const g = c.getContext('2d'); g.translate(vw, 0); g.scale(-1, 1); g.drawImage(vid, 0, 0, vw, vh); g.drawImage(cv, 0, 0, vw, vh);
-      const a = document.createElement('a'); a.download = 'cast-try-on.png'; a.href = c.toDataURL('image/png'); a.click();
-    }
-  });
-
-  const T = await loadThree().catch(() => { const e = new Error('three'); e.name = 'ThreeError'; throw e; });
-  if(!w.isConnected) return;
-  stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'user', width: {ideal: 960}, height: {ideal: 720}}, audio: false});
-  if(!w.isConnected){ stop(); return; }
-  vid.srcObject = stream; vid.muted = true; await vid.play();
-  if(!vid.videoWidth) await new Promise(r => vid.addEventListener('loadedmetadata', r, {once: true}));
-  vw = vid.videoWidth; vh = vid.videoHeight; stage.style.aspectRatio = vw + ' / ' + vh;
-
-  renderer = new T.WebGLRenderer({canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true});
-  renderer.setSize(vw, vh, false); renderer.setClearColor(0x000000, 0); renderer.localClippingEnabled = true;
-  /* pixel-space scene: x right, y up (so image y is negated), z toward the viewer (so MediaPipe z is negated) */
-  const scene = new T.Scene(), cam = new T.OrthographicCamera(0, vw, 0, -vh, 1, 6000); cam.position.z = 3000;
-  scene.add(new T.HemisphereLight(0xffffff, 0x555555, 1));
-  const dl = new T.DirectionalLight(0xffffff, .8); dl.position.set(-.4, .8, 1); scene.add(dl);
-  const geo = castGeometry(T);
-  const mkTrack = () => {
-    const plane = new T.Plane(new T.Vector3(0, 0, 1), 0);
-    const mat = new T.MeshStandardMaterial({color: tint, roughness: .38, metalness: .05, side: T.DoubleSide, clippingPlanes: [plane]});
-    const group = new T.Group(); group.matrixAutoUpdate = false; group.add(new T.Mesh(geo, mat)); group.visible = false; scene.add(group);
-    return {group, mat, plane, pts: null, vote: 0, last: 0};
-  };
-
-  msg.textContent = 'Loading hand tracking\u2026';
-  const V = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
-  const fs = await V.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-  const make = d => V.HandLandmarker.createFromOptions(fs, {baseOptions: {modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d}, runningMode: 'VIDEO', numHands: 2});
-  try{ lm = await make('GPU'); }catch(_){ lm = await make('CPU'); }
-  if(!w.isConnected){ stop(); return; }
-  msg.textContent = 'Show your hand and forearm to the camera';
-
-  const KEYS = [0, 5, 9, 13, 17];   /* wrist, index / middle / ring / pinky knuckles */
-  function place(t){
-    const [Wr, I5, M9, R13, P17] = t.pts;
-    const Cm = new T.Vector3().add(I5).add(M9).add(R13).add(P17).multiplyScalar(.25);
-    const ax = Wr.clone().sub(Cm), palm = ax.length(); if(palm < 5) return;
-    const pz = ax.clone().divideScalar(palm);                          /* proximal: knuckles -> wrist -> elbow */
-    const rx = I5.clone().sub(P17), wid = rx.length();                 /* radial: pinky side -> thumb side */
-    rx.sub(pz.clone().multiplyScalar(rx.dot(pz))); if(rx.length() < 1e-3) return; rx.normalize();
-    const left = (t.vote >= 0) !== flip;
-    const dy = new T.Vector3().crossVectors(pz, rx).multiplyScalar(left ? 1 : -1);   /* dorsal; sign flips for a right hand */
-    const origin = Cm.clone().add(ax.clone().multiplyScalar(.1));
-    const sz = .9 * palm / 90;
-    const sxy = Math.min(Math.max(wid * 1.17 / 92.9, sz * .8), sz * 1.25);
-    const m = new T.Matrix4().makeBasis(rx.multiplyScalar(sxy), dy.multiplyScalar(sxy), pz.clone().multiplyScalar(sz));
-    m.setPosition(origin);
-    t.group.matrix.copy(m); t.group.matrixWorldNeedsUpdate = true;
-    /* hide the far half of the shell so the hand shows through, like a real cast seen from one side */
-    const n = new T.Vector3(0, 0, 1).sub(pz.clone().multiplyScalar(pz.z));
-    if(n.length() < .15) n.set(0, 0, 1); n.normalize();
-    t.plane.normal.copy(n); t.plane.constant = -n.dot(origin);
-  }
-  function update(lms, hds, now){
-    const seen = new Set();
-    lms.forEach((lmk, i) => {
-      const P = k => new T.Vector3(lmk[k].x * vw, -lmk[k].y * vh, -lmk[k].z * vw);
-      const cur = KEYS.map(P);
-      let best = null, bd = 1e9;
-      tracks.forEach(t => { if(seen.has(t)) return; const d = t.pts[0].distanceTo(cur[0]); if(d < bd){ bd = d; best = t; } });
-      let t = best && bd < vw * .25 ? best : null;
-      if(!t){ t = mkTrack(); t.pts = cur.map(v => v.clone()); tracks.push(t); }
-      seen.add(t); t.last = now;
-      cur.forEach((v, j) => t.pts[j].lerp(v, .5));
-      const cat = hds[i] && hds[i][0];
-      /* camera frames are not mirrored, so MediaPipe's Left/Right labels come back swapped */
-      const isLeft = cat ? cat.categoryName === 'Right' : true, sc = cat ? cat.score : .5;
-      t.vote = t.vote * .85 + (isLeft ? 1 : -1) * sc * .15;
-      place(t);
-    });
-    for(let k = tracks.length - 1; k >= 0; k--){
-      const t = tracks[k];
-      if(seen.has(t)) t.group.visible = true;
-      else { t.group.visible = false; if(now - t.last > 1000){ scene.remove(t.group); t.mat.dispose(); tracks.splice(k, 1); } }
-    }
-    msg.style.display = seen.size ? 'none' : '';
-  }
-  let lastT = -1;
-  (function loop(){
-    if(!w.isConnected){ stop(); return; }
-    raf = requestAnimationFrame(loop);
-    if(!lm || vid.readyState < 2 || vid.currentTime === lastT) return;
-    lastT = vid.currentTime;
-    const now = performance.now();
-    let res; try{ res = lm.detectForVideo(vid, now); }catch(_){ return; }
-    update(res.landmarks || [], res.handedness || res.handednesses || [], now);
-    renderer.render(scene, cam);
-  })();
-}
 
 function openWin(p){
   closeWin();
