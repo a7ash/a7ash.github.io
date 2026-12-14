@@ -296,12 +296,45 @@ body.editing .bhint{display:none}
   .rig{--W:min(135vw,62svh);}
   .rig .paper{font-size:13px}
 }
-/* voronoi cast popup: turntable + camera try-on */
-.castscene{position:relative;height:clamp(300px,54vw,440px);margin:12px 0 18px;background:#050505;border:2px solid var(--ink);overflow:hidden;touch-action:pan-y;cursor:grab;box-shadow:6px 6px 0 rgba(0,0,0,.45)}
+/* voronoi cast popup: HUD scan viewer */
+.castscene{position:relative;aspect-ratio:5/4;margin:12px 0 18px;background:#020403;border:2px solid var(--ink);overflow:hidden;touch-action:pan-y;cursor:grab;box-shadow:6px 6px 0 rgba(0,0,0,.45);--hm:#7dffb0;--hc:#19e3ee;--ho:#ff6a1f;font-family:'Share Tech Mono',ui-monospace,Menlo,Consolas,monospace;color:var(--hm)}
 .castscene:active{cursor:grabbing}
-.castscene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.castscene img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.castscene .casthint{position:absolute;left:10px;bottom:8px;z-index:2;font-family:var(--pixel);font-size:10px;color:#9a958b;pointer-events:none}
+.castscene::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(125,255,176,.24) 1px,transparent 1.3px);background-size:18px 18px;opacity:.55;pointer-events:none}
+.castscene::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.55) 100%)}
+.castscene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
+.castscene img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1}
+.hudsvg{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.hud{position:absolute;z-index:3;pointer-events:none;font-size:11px;line-height:1.4;letter-spacing:.04em;text-transform:uppercase}
+.h-title{left:38px;top:24px}
+.h-title b{display:block;font-family:Orbitron,'Share Tech Mono',monospace;font-weight:800;font-size:17px;letter-spacing:.08em;margin-bottom:6px;text-shadow:0 0 10px rgba(125,255,176,.65)}
+.h-sub{display:grid;grid-template-columns:auto auto;gap:0 12px;color:#43b574;font-size:10px}
+.h-sub i{font-style:normal;color:var(--hm);text-align:right}
+.h-live{right:20px;top:24px;font-size:10px}
+.h-live div{display:flex;gap:10px;justify-content:space-between;min-width:128px}
+.h-live span{color:#43b574}
+.h-live i{font-style:normal;color:#fff}
+.h-bars{left:38px;bottom:34px;width:min(262px,46%)}
+.h-bars h6{margin:0 0 5px;font:inherit;font-size:11px;color:var(--hc);letter-spacing:.1em;text-shadow:0 0 8px rgba(25,227,238,.5)}
+.h-bars .br{display:grid;grid-template-columns:104px 42px 1fr;gap:6px;align-items:center;font-size:10px;color:var(--hc);margin-bottom:1px}
+.h-bars .br i{font-style:normal;color:var(--ho)}
+.h-bars .br u{display:block;height:7px;width:0;background:repeating-linear-gradient(135deg,var(--ho) 0 2px,transparent 2px 4px)}
+.h-foot{left:0;right:0;bottom:13px;text-align:center;font-size:11px;color:#43b574}
+.h-foot .cur{animation:hudblink 1s steps(2) infinite}
+@keyframes hudblink{50%{opacity:0}}
+@media (max-width:640px){.castscene{aspect-ratio:4/5}.h-bars,.h-sub{display:none}.h-title{left:34px;top:20px}.h-title b{font-size:14px}.h-live{top:20px;right:14px;font-size:9px}.h-live div{min-width:96px}.h-live div:nth-child(2),.h-live div:nth-child(3){display:none}.h-foot{font-size:9px}}
+.hud-fs{position:absolute;right:20px;bottom:10px;z-index:5;pointer-events:auto;cursor:pointer;background:rgba(2,4,3,.55);color:var(--hm);border:1px solid rgba(125,255,176,.55);font:inherit;font-size:10px;letter-spacing:.08em;padding:3px 8px;text-transform:uppercase}
+.hud-fs:hover,.hud-fs:focus-visible{background:rgba(125,255,176,.16);box-shadow:0 0 10px rgba(125,255,176,.4);outline:none}
+.castscene:fullscreen{width:100vw;height:100vh;aspect-ratio:auto;margin:0;border:0;box-shadow:none}
+.castscene:-webkit-full-screen{width:100vw;height:100vh;aspect-ratio:auto;margin:0;border:0;box-shadow:none}
+.castscene.fs{position:fixed;inset:0;z-index:99999;width:100vw;height:100vh;height:100dvh;aspect-ratio:auto;margin:0;border:0;box-shadow:none}
+.h-title{transform-origin:left top;transform:scale(var(--k,1))}
+.h-live{transform-origin:right top;transform:scale(var(--k,1))}
+.h-bars{transform-origin:left bottom;transform:scale(var(--k,1))}
+.h-foot{transform-origin:center bottom;transform:scale(var(--k,1))}
+.hudsvg .hl1,.hudsvg .hl4{font-size:calc(11px*var(--k,1))}
+.hudsvg .hl2{font-size:calc(10px*var(--k,1))}
+.hudsvg .hl3{font-size:calc(9px*var(--k,1))}
+@media (max-width:640px){.hud-fs{bottom:34px;right:12px}}
 </style>
 </head>
 <body data-page="about">
@@ -587,7 +620,7 @@ function startTrail(w){
     g.globalAlpha = 1; requestAnimationFrame(frame);
   })(performance.now());
 }
-/* ---- Voronoi Orthopaedic Cast: rotating 3D viewer ---- */
+/* ---- Voronoi Orthopaedic Cast: HUD scan viewer ---- */
 const THREE_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 let threeP = null;
 function loadThree(){
@@ -612,9 +645,54 @@ function castGeometry(T){
   g.computeVertexNormals();
   return g;
 }
+/* area-weighted random points on the surface = the "dust" that assembles into the cast */
+function castDust(T, geo, n){
+  const P = geo.attributes.position.array, I = geo.index.array, nt = I.length / 3, cum = new Float32Array(nt);
+  let tot = 0;
+  for(let i = 0; i < nt; i++){
+    const a = I[3*i] * 3, b = I[3*i+1] * 3, c = I[3*i+2] * 3;
+    const ux = P[b] - P[a], uy = P[b+1] - P[a+1], uz = P[b+2] - P[a+2], vx = P[c] - P[a], vy = P[c+1] - P[a+1], vz = P[c+2] - P[a+2];
+    const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
+    tot += .5 * Math.sqrt(cx*cx + cy*cy + cz*cz); cum[i] = tot;
+  }
+  const tgt = new Float32Array(n * 3), start = new Float32Array(n * 3), delay = new Float32Array(n), seed = new Float32Array(n);
+  for(let k = 0; k < n; k++){
+    const r = Math.random() * tot; let lo = 0, hi = nt - 1;
+    while(lo < hi){ const m = (lo + hi) >> 1; if(cum[m] < r) lo = m + 1; else hi = m; }
+    const a = I[3*lo] * 3, b = I[3*lo+1] * 3, c = I[3*lo+2] * 3, s = Math.sqrt(Math.random()), u = 1 - s, v = Math.random() * s, w = 1 - u - v;
+    const x = P[a]*u + P[b]*v + P[c]*w, y = P[a+1]*u + P[b+1]*v + P[c+1]*w, z = P[a+2]*u + P[b+2]*v + P[c+2]*w;
+    tgt[3*k] = x; tgt[3*k+1] = y; tgt[3*k+2] = z;
+    let dx = Math.random() * 2 - 1, dy = Math.random() * 2 - 1, dz = Math.random() * 2 - 1; const dl = Math.hypot(dx, dy, dz) || 1, R = 90 + Math.random() * 220;
+    start[3*k] = x + dx / dl * R; start[3*k+1] = y + dy / dl * R; start[3*k+2] = z + dz / dl * R * .8 + 40;
+    delay[k] = .6 * Math.random() + .4 * Math.min(1, Math.max(0, z / 220)); seed[k] = Math.random();
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.BufferAttribute(tgt, 3)); g.setAttribute('aStart', new T.BufferAttribute(start, 3));
+  g.setAttribute('aDelay', new T.BufferAttribute(delay, 1)); g.setAttribute('aSeed', new T.BufferAttribute(seed, 1));
+  return g;
+}
+
+/* design callouts, in model coordinates (mm): x radial, y dorsal, z along the arm from the knuckle end */
+const CAST_CALLS = [
+  {n: 'KNUCKLE COLLAR', v: '4.5 MM WALL', p: [0, 29.3, 6], d: [0, 1, 0]},
+  {n: 'THUMB NOTCH', v: '60 X 60 MM', p: [46.3, 0, 25], d: [1, 0, 0]},
+  {n: 'WRIST RELIEF', v: '2 MM POCKET', p: [37.9, 7.5, 90], d: [.94, .35, 0]},
+  {n: 'TIE FLANGE', v: '6 PER CAST', p: [50.2, 0, 135], d: [1, 0, 0]},
+  {n: 'VORONOI CELLS', v: '24-36 MM GRADED', p: [0, 33, 165], d: [0, 1, 0]},
+  {n: 'FOREARM EDGE', v: '4.0 MM WALL', p: [0, 40.4, 218], d: [0, 1, 0]}
+];
+const CAST_BARS = [
+  ['WALL / KNUCKLE', 4.5, 6, ''], ['WALL / WRIST', 3.6, 6, ''], ['WALL / SHAFT', 3.0, 6, ''],
+  ['STRUT / KNUCKLE', 9.2, 10, ''], ['STRUT / WRIST', 8.4, 10, ''], ['STRUT / SHAFT', 6.8, 10, ''], ['OPEN VOLUME', 48, 100, '%']
+];
 
 function castBody(p){
-  return `<div class="castscene" aria-label="Rotating 3D model of the cast"><canvas></canvas><span class="casthint">DRAG TO ROTATE</span></div>
+  const bars = CAST_BARS.map(b => `<div class="br" data-v="${b[1]}" data-s="${b[2]}" data-u="${b[3]}"><span>${b[0]}</span><i>[0]</i><u></u></div>`).join('');
+  return `<div class="castscene" aria-label="Rotating 3D scan of the cast"><canvas></canvas><svg class="hudsvg" aria-hidden="true"></svg>
+  <div class="hud h-title"><b>[ CAST-001 ]</b><div class="h-sub"><span>SCAN-DEPTH</span><i data-v="220" data-u=" MM">0</i><span>POINTS</span><i data-v="36000" data-c="1">0</i><span>SURFACES</span><i data-v="2">0</i><span>TIE FLANGES</span><i data-v="6">0</i><span>MASS EST</span><i data-v="99" data-u=" G PLA">0</i></div></div>
+  <div class="hud h-live"><div><span>AZ</span><i data-k="az">000.0\u00b0</i></div><div><span>EL</span><i data-k="el">00.0\u00b0</i></div><div><span>SPIN</span><i data-k="sp">0\u00b0/S</i></div><div><span>PROJ-W</span><i data-k="pw">0.0 MM</i></div></div>
+  <div class="hud h-bars"><h6>WALL + STRUT [MM]</h6>${bars}</div>
+  <div class="hud h-foot"><span data-k="st">[ SCANNING 0% ]</span><span class="cur">_</span></div><button class="hud-fs" type="button" aria-label="Toggle full screen">[ FULLSCREEN ]</button></div>
   <div class="vinfo castinfo"><div class="tl">Built with</div><div class="tchips"><span>Computational design</span><span>Voronoi lattice</span><span>FDM 3D printing</span><span>three.js</span></div>
   <p>A waterproof, ventilated cast for the hand and forearm, printed in two halves. An open Voronoi lattice replaces plaster and padding, so water drains straight through.</p>
   <dl class="spec">
@@ -628,45 +706,237 @@ function castBody(p){
   </dl></div>`;
 }
 
-/* rotating turntable inside the project window */
+const HOLO_VS = `varying vec3 vN; varying vec3 vV; varying vec3 vP;
+void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vP = position; gl_Position = projectionMatrix * mv; }`;
+const HOLO_FS = `uniform float uTime; uniform float uFront; uniform float uConv; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+void main(){
+  if(vP.z > uFront) discard;
+  vec3 n = normalize(vN); if(!gl_FrontFacing) n = -n;
+  float f = pow(1.0 - abs(dot(n, normalize(vV))), 2.2);
+  float lam = .5 + .5 * dot(n, normalize(vec3(-.3, .8, .6)));
+  vec3 green = vec3(.02, .13, .09) * (.5 + lam) + vec3(.30, 1.0, .62) * f * 1.15;
+  vec3 grey = vec3(.56, .58, .60) * (.55 + .55 * lam) + vec3(.80, .86, .94) * pow(f, 1.6) * .85 + vec3(.05, .055, .06);
+  float c = smoothstep(uConv - 7., uConv + 7., vP.z);
+  vec3 col = mix(green, grey, c);
+  col += vec3(.7, 1., .85) * smoothstep(12., 0., abs(vP.z - uFront)) * 1.1;
+  col += vec3(.85, 1., .95) * smoothstep(9., 0., abs(vP.z - uConv)) * 1.3;
+  col *= .9 + .1 * sin(vP.z * .9 - uTime * 2.2) * (1. - .6 * c);
+  gl_FragColor = vec4(col, 1.0);
+}`;
+const GLOW_VS = `uniform float uPush; varying vec3 vN; varying vec3 vV; varying float vZ;
+void main(){ vec4 mv = modelViewMatrix * vec4(position + normal * uPush, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vZ = position.z; gl_Position = projectionMatrix * mv; }`;
+const GLOW_FS = `uniform float uConv; uniform float uFront; uniform float uAmt; varying vec3 vN; varying vec3 vV; varying float vZ;
+void main(){
+  if(vZ > uFront) discard;
+  float f = pow(1. - abs(dot(normalize(vN), normalize(vV))), 1.5);
+  float c = smoothstep(uConv - 7., uConv + 7., vZ);
+  gl_FragColor = vec4(mix(vec3(.2, 1., .6), vec3(.86, .9, 1.), c), (.05 + .24 * f) * uAmt);
+}`;
+const DUST_VS = `attribute vec3 aStart; attribute float aDelay; attribute float aSeed; uniform float uT; uniform float uTime; uniform float uPx; uniform float uSize; varying float vE; varying float vZ;
+void main(){
+  float t = clamp((uT - aDelay * .55) / .45, 0., 1.);
+  float e = 1. - pow(1. - t, 3.); vE = e; vZ = position.z;
+  vec3 p = mix(aStart, position, e);
+  float sw = (1. - e) * 7.;
+  p.x += sin(uTime * 1.3 + aSeed * 20.) * sw; p.y += cos(uTime * 1.1 + aSeed * 17.) * sw;
+  vec4 mv = modelViewMatrix * vec4(p, 1.);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = uSize * uPx * (.6 + .9 * fract(aSeed * 7.)) * (620. / -mv.z);
+}`;
+const DUST_FS = `uniform float uAlpha; uniform float uZc; varying float vE; varying float vZ;
+void main(){
+  float d = length(gl_PointCoord - .5); if(d > .5) discard;
+  float c = smoothstep(uZc - 7., uZc + 7., vZ);
+  vec3 base = mix(vec3(.35, 1., .65), vec3(.84, .88, .93), c);
+  vec3 col = mix(vec3(.9, 1., .95), base, vE);
+  gl_FragColor = vec4(col, smoothstep(.5, .1, d) * uAlpha);
+}`;
+
 function initCast(w){
-  const host = w.querySelector('.castscene'), cv = host.querySelector('canvas');
+  const host = w.querySelector('.castscene'), cv = host.querySelector('canvas'), svg = host.querySelector('.hudsvg');
+  if(!document.getElementById('hudfonts')){
+    const l = document.createElement('link'); l.id = 'hudfonts'; l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Share+Tech+Mono&display=swap'; document.head.appendChild(l);
+  }
   loadThree().then(T => {
     if(!w.isConnected) return;
-    const renderer = new T.WebGLRenderer({canvas: cv, antialias: true, alpha: true});
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-    const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 10, 3000);
-    cam.position.set(0, 10, 500); cam.lookAt(0, 0, 0);
-    scene.add(new T.HemisphereLight(0xffffff, 0x3a4a44, .9));
-    const key = new T.DirectionalLight(0xffffff, .95); key.position.set(-160, 240, 320); scene.add(key);
-    const rim = new T.DirectionalLight(0x9fe3cf, .4); rim.position.set(200, -60, -260); scene.add(rim);
-    const geo = castGeometry(T);
-    const mesh = new T.Mesh(geo, new T.MeshStandardMaterial({color: 0x73cdb5, roughness: .4, metalness: .05, side: T.DoubleSide}));
-    mesh.rotation.x = -Math.PI / 2; mesh.position.set(1.9, -110.4, 0);       /* stand the arm axis upright and centre it */
+    const renderer = new T.WebGLRenderer({canvas: cv, antialias: true, alpha: true}), PR = Math.min(devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(PR); renderer.setClearColor(0x000000, 0);
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, 10, 4000);
+    cam.position.set(0, 130, 620); cam.lookAt(0, -6, 0);
+    const geo = castGeometry(T), pgeo = castDust(T, geo, 36000);
+    const model = new T.Group(); model.rotation.x = -Math.PI / 2; model.position.set(1.9, -110.4, 0);
     const spin = new T.Group(), tilt = new T.Group();
-    spin.add(mesh); tilt.add(spin); tilt.rotation.x = .2; spin.rotation.y = 2.5; scene.add(tilt);
-    let drag = false, lx = 0, ly = 0, idle = 0, sw = 0, sh = 0, last = performance.now();
-    host.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; ly = e.clientY; try{ host.setPointerCapture(e.pointerId); }catch(_){} });
+    spin.add(model); tilt.add(spin); tilt.rotation.x = .12; spin.rotation.y = 2.5; scene.add(tilt);
+    host._spin = spin;
+    const solid = new T.ShaderMaterial({vertexShader: HOLO_VS, fragmentShader: HOLO_FS, side: T.DoubleSide, uniforms: {uTime: {value: 0}, uFront: {value: -10}, uConv: {value: 400}}, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1});
+    model.add(new T.Mesh(geo, solid));
+    const glow = new T.ShaderMaterial({vertexShader: GLOW_VS, fragmentShader: GLOW_FS, side: T.BackSide, transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: {uPush: {value: 1.8}, uConv: {value: 400}, uFront: {value: -10}, uAmt: {value: 0}}});
+    model.add(new T.Mesh(geo, glow));
+    const dust = new T.ShaderMaterial({vertexShader: DUST_VS, fragmentShader: DUST_FS, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+      uniforms: {uT: {value: 0}, uTime: {value: 0}, uPx: {value: PR}, uSize: {value: 2.1}, uAlpha: {value: 1}, uZc: {value: 400}}});
+    model.add(new T.Points(pgeo, dust));
+
+    /* orange chamber grids (floor + faint ceiling), turntable ring, scan ring */
+    const mkGrid = (y, op) => { const g = new T.GridHelper(360, 18, 0xff6a1f, 0xff6a1f); g.position.y = y; g.material.transparent = true; g.material.opacity = op; scene.add(g); return g; };
+    const floor = mkGrid(-114, .6);
+    const ringG = new T.Group(); ringG.position.y = -113; scene.add(ringG);
+    const rp = [], R0 = 92;
+    for(let i = 0; i < 72; i++){ const a = i / 72 * Math.PI * 2, r1 = R0 + (i % 6 ? 0 : 5); rp.push(Math.cos(a) * R0, 0, Math.sin(a) * R0, Math.cos(a) * (R0 + 5 + (i % 6 ? 0 : 5)), 0, Math.sin(a) * (R0 + 5 + (i % 6 ? 0 : 5))); }
+    const ringTicks = new T.LineSegments(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(rp, 3)), new T.LineBasicMaterial({color: 0x7dffb0, transparent: true, opacity: .8})); ringG.add(ringTicks);
+    const cp = []; for(let i = 0; i <= 96; i++){ const a = i / 96 * Math.PI * 2; cp.push(Math.cos(a) * R0, 0, Math.sin(a) * R0); }
+    ringG.add(new T.Line(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(cp, 3)), new T.LineBasicMaterial({color: 0x7dffb0, transparent: true, opacity: .8})));
+    const sp = []; for(let i = 0; i <= 96; i++){ const a = i / 96 * Math.PI * 2; sp.push(Math.cos(a) * 70, 0, Math.sin(a) * 70); }
+    const scanRing = new T.Line(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(sp, 3)), new T.LineBasicMaterial({color: 0xbfffe0, transparent: true, opacity: .9})); scanRing.visible = false; scene.add(scanRing);
+
+    /* ---- HUD (svg) ---- */
+    const NS = 'http://www.w3.org/2000/svg';
+    const mk = (tag, at, par) => { const e = document.createElementNS(NS, tag); for(const k in at) e.setAttribute(k, at[k]); (par || svg).appendChild(e); return e; };
+    const FONT = "'Share Tech Mono',ui-monospace,Menlo,Consolas,monospace";
+    const frameG = mk('g', {stroke: '#7dffb0', 'stroke-width': 1, fill: 'none', opacity: .75}), fr = [mk('path', {}, frameG), mk('path', {}, frameG)];
+    const ruler = mk('g', {}), rTicks = [], rLab = [];
+    const rv = mk('line', {stroke: '#7dffb0', 'stroke-width': 1, opacity: .5}, ruler);
+    for(let z = 0; z <= 220; z += 10){ rTicks.push(mk('line', {stroke: '#ff6a1f', 'stroke-width': 1}, ruler)); rLab.push(z % 50 === 0 || z === 220 ? mk('text', {fill: '#ff9a63', 'font-size': 9, 'font-family': FONT}, ruler) : null); }
+    const tape = mk('g', {}), tBase = mk('line', {stroke: '#7dffb0', 'stroke-width': 1, opacity: .6}, tape), tT = [], tL = [];
+    for(let i = 0; i < 17; i++){ tT.push(mk('line', {stroke: '#7dffb0', 'stroke-width': 1}, tape)); tL.push(mk('text', {fill: '#7dffb0', 'font-size': 9, 'font-family': FONT, 'text-anchor': 'middle'}, tape)); }
+    const caret = mk('path', {fill: '#ff6a1f'}, tape);
+    const dim = mk('g', {}), dLine = mk('line', {stroke: '#fff', 'stroke-width': 1}, dim), dE1 = mk('line', {stroke: '#fff', 'stroke-width': 1, 'stroke-dasharray': '2 3', opacity: .6}, dim), dE2 = mk('line', {stroke: '#fff', 'stroke-width': 1, 'stroke-dasharray': '2 3', opacity: .6}, dim),
+      dA = mk('path', {fill: '#fff'}, dim), dB = mk('path', {fill: '#fff'}, dim), dT = mk('text', {fill: '#fff', 'font-size': 11, 'font-family': FONT, 'text-anchor': 'middle'}, dim);
+    const calls = CAST_CALLS.map(c => ({c, g: mk('g', {}), ring: null, dot: null, ln: null, t1: null, t2: null, y: 0})).map(o => {
+      o.ln = mk('polyline', {fill: 'none', stroke: '#fff', 'stroke-width': 1}, o.g); o.ring = mk('circle', {fill: 'none', stroke: '#fff', 'stroke-width': 1.3, r: 6}, o.g); o.dot = mk('circle', {fill: '#ff6a1f', r: 2}, o.g);
+      o.t1 = mk('text', {fill: '#fff', 'font-size': 11, 'font-family': FONT}, o.g); o.t2 = mk('text', {fill: '#ff9a63', 'font-size': 10, 'font-family': FONT}, o.g);
+      o.t1.textContent = o.c.n; o.t2.textContent = o.c.v; return o;
+    });
+    rLab.forEach(t => t && t.classList.add('hl3')); tL.forEach(t => t.classList.add('hl3')); dT.classList.add('hl4'); calls.forEach(o => { o.t1.classList.add('hl1'); o.t2.classList.add('hl2'); });
+    const el$ = k => host.querySelector('[data-k=' + k + ']');
+    const live = {az: el$('az'), el: el$('el'), sp: el$('sp'), pw: el$('pw'), st: el$('st')};
+    const counts = [...host.querySelectorAll('.h-sub i')], bars = [...host.querySelectorAll('.br')];
+
+    /* ---- state ---- */
+    const V3 = new T.Vector3(), V4 = new T.Vector3(), N3 = new T.Vector3();
+    const pos = geo.attributes.position.array, nv = pos.length / 3;
+    let pseudo = false, W = 0, H = 0, t0 = 0, last = 0, drag = false, lx = 0, ly = 0, lt = 0, vel = 0, spinV = 0;
+    const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ease = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+    const proj = (x, y, z, local) => { V3.set(x, y, z); if(local) V3.applyMatrix4(model.matrixWorld); V3.project(cam); return [(V3.x * .5 + .5) * W, (-V3.y * .5 + .5) * H]; };
+    const fmt = (v, c) => c ? Math.round(v).toLocaleString('en-US') : String(Math.round(v));
+
+    host.addEventListener('pointerdown', e => { if(pseudo) e.stopPropagation(); if(e.target.closest && e.target.closest('.hud-fs')) return; drag = true; lx = e.clientX; ly = e.clientY; lt = performance.now(); vel = 0; spinV = 0; try{ host.setPointerCapture(e.pointerId); }catch(_){} });
     host.addEventListener('pointermove', e => {
       if(!drag) return;
-      spin.rotation.y += (e.clientX - lx) * .012;
-      tilt.rotation.x = Math.max(-.5, Math.min(.8, tilt.rotation.x + (e.clientY - ly) * .006));
-      lx = e.clientX; ly = e.clientY;
+      const n = performance.now(), dtm = Math.max(1, n - lt) / 1000, dr = (e.clientX - lx) * .012;
+      spin.rotation.y += dr; tilt.rotation.x = clamp(tilt.rotation.x + (e.clientY - ly) * .006, -.5, .8);
+      vel = vel * .6 + (dr / dtm) * .4; lx = e.clientX; ly = e.clientY; lt = n;
     });
-    const up = () => { drag = false; idle = performance.now(); };
+    const up = () => { if(!drag) return; drag = false; spinV = clamp(vel, -5, 5); vel = 0; };   /* spin resumes instantly, carrying the flick */
+    const fsBtn = host.querySelector('.hud-fs'); let lastK = 1, holder = null;
+    const nativeEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const isFS = () => nativeEl() === host || pseudo;
+    const label = () => { fsBtn.textContent = isFS() ? '[ EXIT FULLSCREEN ]' : '[ FULLSCREEN ]'; };
+    const onKey = e => { if(e.key === 'Escape'){ e.stopImmediatePropagation(); e.preventDefault(); pseudoOff(); } };
+    function pseudoOn(){ holder = document.createComment('cast'); host.parentNode.insertBefore(holder, host); document.body.appendChild(host); host.classList.add('fs'); pseudo = true; label(); document.addEventListener('keydown', onKey, true); }
+    function pseudoOff(){ if(!pseudo) return; pseudo = false; host.classList.remove('fs'); if(holder && holder.parentNode){ holder.parentNode.insertBefore(host, holder); holder.remove(); } document.removeEventListener('keydown', onKey, true); label(); }
+    fsBtn.addEventListener('click', async e => {
+      e.stopPropagation();
+      if(isFS()){ if(nativeEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); pseudoOff(); }
+      else { const rf = host.requestFullscreen || host.webkitRequestFullscreen; if(rf){ try{ await rf.call(host); }catch(_){ pseudoOn(); } } else pseudoOn(); }
+      label();
+    });
+    document.addEventListener('fullscreenchange', label); document.addEventListener('webkitfullscreenchange', label);
     host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up);
-    (function frame(now){
-      if(!w.isConnected){ renderer.dispose(); geo.dispose(); return; }
+
+    function resize(){
+      const w2 = host.clientWidth, h2 = host.clientHeight; if(w2 === W && h2 === H) return;
+      W = w2; H = h2; renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      fr[0].setAttribute('d', `M10 26V10H26 M${W - 26} 10H${W - 10}V26 M10 ${H - 26}V${H - 10}H26 M${W - 26} ${H - 10}H${W - 10}V${H - 26}`);
+      fr[1].setAttribute('d', `M10 10H${W - 10}V${H - 10}H10Z`); fr[1].setAttribute('opacity', .25);
+    }
+    function frame(now){
+      if(!w.isConnected){ renderer.dispose(); geo.dispose(); pgeo.dispose(); document.removeEventListener('keydown', onKey, true); document.removeEventListener('fullscreenchange', label); document.removeEventListener('webkitfullscreenchange', label); if(pseudo) host.remove(); return; }
       requestAnimationFrame(frame);
-      const W = host.clientWidth, H = host.clientHeight;
-      if(W !== sw || H !== sh){ sw = W; sh = H; renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }
+      if(!t0){ t0 = now; last = now; }
+      resize();
+      const narrow = W < 520 || H < 430, K = isFS() && !narrow ? clamp(Math.min(W / 704, H / 563) * .95, 1, 1.6) : 1;
+      if(K !== lastK){ lastK = K; host.style.setProperty('--k', K); }
       const dt = Math.min(.05, (now - last) / 1000); last = now;
-      if(!drag && !reduce && now - idle > 1200) spin.rotation.y += dt * .7;
+      const tl = host._freeze != null ? host._freeze : reduce ? 99 : (now - t0) / 1000;
+
+      /* timeline: dust -> solid sweep -> spin + readouts */
+      dust.uniforms.uT.value = clamp(tl / 2.8, 0, 1); dust.uniforms.uTime.value = now / 1000; solid.uniforms.uTime.value = now / 1000;
+      const rev = clamp((tl - 2.0) / 1.6, 0, 1); solid.uniforms.uFront.value = rev * 250 - 10;
+      dust.uniforms.uAlpha.value = 1 - .68 * clamp((tl - 3.0) / 1.0, 0, 1);
+      const cvp = clamp((tl - 4.0) / 1.5, 0, 1), zc = cvp <= 0 ? 400 : 232 - cvp * 254;   /* conversion ring: top -> bottom */
+      solid.uniforms.uConv.value = zc; glow.uniforms.uConv.value = zc; dust.uniforms.uZc.value = zc;
+      glow.uniforms.uFront.value = solid.uniforms.uFront.value; glow.uniforms.uAmt.value = ease((tl - 3.2) / .8);
+      const sweepUp = rev > 0 && rev < 1; scanRing.visible = sweepUp || (cvp > 0 && cvp < 1);
+      scanRing.position.y = sweepUp ? -110.4 + rev * 250 - 10 : -110.4 + zc;
+      if(!drag){
+        const target = tl > 3.6 && !reduce ? .75 : 0;
+        spinV += (target - spinV) * (1 - Math.exp(-dt * 9)); spin.rotation.y += spinV * dt;
+      } else vel *= Math.exp(-dt * 10);
+      ringG.rotation.y = spin.rotation.y; floor.material.opacity = .6 * ease(tl / 1.2);
+      scene.updateMatrixWorld(true);
+
+      /* live measurements */
+      const E = model.matrixWorld.elements; let mn = 1e9, mx = -1e9, imn = 0, imx = 0;
+      for(let i = 0; i < nv; i++){ const x = E[0] * pos[3*i] + E[4] * pos[3*i+1] + E[8] * pos[3*i+2] + E[12]; if(x < mn){ mn = x; imn = i; } if(x > mx){ mx = x; imx = i; } }
+      const az = ((spin.rotation.y * 180 / Math.PI) % 360 + 360) % 360;
+      live.az.textContent = az.toFixed(1).padStart(5, '0') + '\u00b0'; live.el.textContent = (tilt.rotation.x * 180 / Math.PI).toFixed(1) + '\u00b0';
+      live.sp.textContent = Math.round(spinV * 180 / Math.PI) + '\u00b0/S'; live.pw.textContent = (mx - mn).toFixed(1) + ' MM';
+      live.st.textContent = tl < 3.6 ? `[ SCANNING ${Math.round(clamp(tl / 3.5, 0, 1) * 100)}% ]` : tl < 5.5 ? `[ SURFACE CONVERSION ${Math.round(cvp * 100)}% ]` : '[ SCAN COMPLETE - DRAG TO ROTATE ]';
+      const ce = ease((tl - .6) / 1.6); counts.forEach(i => { const v = +i.dataset.v; i.textContent = fmt(v * ce, i.dataset.c) + (i.dataset.u || ''); });
+      const be = ease((tl - 2.2) / 1.3); bars.forEach(b => { const v = +b.dataset.v, s = +b.dataset.s; b.querySelector('i').textContent = '[' + (v * be).toFixed(v < 20 && b.dataset.u !== '%' ? 1 : 0) + (b.dataset.u || '') + ']'; b.querySelector('u').style.width = (v / s * 100 * be) + '%'; });
+
+      /* height ruler follows the model axis */
+      const xr = 22, show = ease((tl - 1.2) / 1);
+      ruler.setAttribute('opacity', show); const p0 = proj(0, 0, 0, true), p1 = proj(0, 0, 220, true);
+      rv.setAttribute('x1', xr); rv.setAttribute('x2', xr); rv.setAttribute('y1', p0[1]); rv.setAttribute('y2', p1[1]);
+      rTicks.forEach((tk, i) => { const z = i * 10, p = proj(0, 0, z, true), big = z % 50 === 0 || z === 220; tk.setAttribute('x1', xr); tk.setAttribute('x2', xr + (big ? 11 : 5)); tk.setAttribute('y1', p[1]); tk.setAttribute('y2', p[1]); if(rLab[i]){ rLab[i].setAttribute('x', xr + 14); rLab[i].setAttribute('y', p[1] + 3); rLab[i].textContent = z + (z === 220 ? ' MM' : ''); rLab[i].style.display = !narrow && p[1] > 125 + 25 * K && p[1] < H - 170 * K ? '' : 'none'; } });
+      /* compass tape */
+      tape.style.display = narrow ? 'none' : '';
+      const x0 = W * .3, x1 = W * .7, cx = W / 2, ppd = (x1 - x0) / 120, ty = 34;
+      tBase.setAttribute('x1', x0); tBase.setAttribute('x2', x1); tBase.setAttribute('y1', ty + 8); tBase.setAttribute('y2', ty + 8);
+      const base = Math.round(az / 10) * 10;
+      tT.forEach((tk, i) => { const deg = base + (i - 8) * 10, off = (deg - az) * ppd, ok = Math.abs(off) <= (x1 - x0) / 2, big = ((deg % 30) + 30) % 30 === 0;
+        tk.setAttribute('x1', cx + off); tk.setAttribute('x2', cx + off); tk.setAttribute('y1', ty + 8); tk.setAttribute('y2', ty + (big ? 0 : 4)); tk.style.display = ok ? '' : 'none';
+        tL[i].setAttribute('x', cx + off); tL[i].setAttribute('y', ty - 4); tL[i].textContent = big ? String(((deg % 360) + 360) % 360) : ''; tL[i].style.display = ok ? '' : 'none'; });
+      caret.setAttribute('d', `M${cx - 4} ${ty + 16}L${cx + 4} ${ty + 16}L${cx} ${ty + 10}Z`);
+      /* projected width dimension line */
+      const wv = i => [E[0]*pos[3*i] + E[4]*pos[3*i+1] + E[8]*pos[3*i+2] + E[12], E[1]*pos[3*i] + E[5]*pos[3*i+1] + E[9]*pos[3*i+2] + E[13], E[2]*pos[3*i] + E[6]*pos[3*i+1] + E[10]*pos[3*i+2] + E[14]];
+      const wx0 = proj(mn, -126, 0), wx1 = proj(mx, -126, 0), a0 = proj(...wv(imn)), a1 = proj(...wv(imx));
+      const dy = Math.min(H - 52, wx0[1] + 6), dl = wx0[0], dr2 = wx1[0];
+      dim.setAttribute('opacity', ease((tl - 3.5) / .6));
+      dLine.setAttribute('x1', dl); dLine.setAttribute('x2', dr2); dLine.setAttribute('y1', dy); dLine.setAttribute('y2', dy);
+      dE1.setAttribute('x1', a0[0]); dE1.setAttribute('x2', dl); dE1.setAttribute('y1', a0[1]); dE1.setAttribute('y2', dy);
+      dE2.setAttribute('x1', a1[0]); dE2.setAttribute('x2', dr2); dE2.setAttribute('y1', a1[1]); dE2.setAttribute('y2', dy);
+      dA.setAttribute('d', `M${dl} ${dy}l7 -3.5v7Z`); dB.setAttribute('d', `M${dr2} ${dy}l-7 -3.5v7Z`);
+      dT.setAttribute('x', (dl + dr2) / 2); dT.setAttribute('y', dy - 6); dT.textContent = (mx - mn).toFixed(1) + ' MM';
+
+      /* callouts: ring on the surface, leader line, label; fade when facing away */
+      const ap = ease((tl - 3.5) / .7), camP = cam.position, items = [];
+      calls.forEach(o => {
+        const c = o.c; V4.set(c.p[0], c.p[1], c.p[2]).applyMatrix4(model.matrixWorld); const sc = proj(V4.x, V4.y, V4.z);
+        N3.set(c.d[0], c.d[1], c.d[2]).transformDirection(model.matrixWorld); const vx = camP.x - V4.x, vy = camP.y - V4.y, vz = camP.z - V4.z, vl = Math.hypot(vx, vy, vz);
+        o.vis = clamp(((N3.x * vx + N3.y * vy + N3.z * vz) / vl - .08) / .3, 0, 1) * ap; o.ax = sc[0]; o.ay = sc[1]; o.left = sc[0] < W / 2; items.push(o);
+      });
+      [true, false].forEach(L => {
+        const side = items.filter(o => o.left === L).sort((a, b) => a.ay - b.ay), yMin = L ? H * .31 : H * .2, yMax = L ? H * .66 : H * .78; let prev = yMin - 38 * K;
+        side.forEach(o => { o.ly = Math.max(clamp(o.ay, yMin, yMax), prev + 38 * K); prev = o.ly; });
+        for(let i = side.length - 1, nxt = yMax + 38 * K; i >= 0; i--){ side[i].ly = Math.min(side[i].ly, nxt - 38 * K); nxt = side[i].ly; }
+      });
+      if(narrow){ let best = null; items.forEach(o => { if(!best || o.vis > best.vis) best = o; }); items.forEach(o => { if(o !== best) o.vis = 0; else o.ly = 84; }); }
+      items.forEach(o => {
+        const L = o.left, w1 = Math.max(o.c.n.length, o.c.v.length) * 6.4 * K, lx0 = L ? (narrow ? 14 : 72 * K) : W - 14, tx = L ? lx0 : lx0, anchor = L ? 'start' : 'end';
+        const sx = L ? lx0 + w1 + 6 : lx0 - w1 - 6, ex = sx + (L ? 14 : -14), ly = o.ly - 6 * K, vis = o.vis;
+        o.g.setAttribute('opacity', vis); o.g.style.display = vis > .01 ? '' : 'none';
+        o.t1.setAttribute('x', tx); o.t1.setAttribute('y', o.ly - 6 * K); o.t1.setAttribute('text-anchor', anchor); o.t2.setAttribute('x', tx); o.t2.setAttribute('y', o.ly + 7 * K); o.t2.setAttribute('text-anchor', anchor);
+        o.ln.setAttribute('points', `${sx},${ly} ${ex},${ly} ${o.ax},${o.ay}`);
+        o.ring.setAttribute('cx', o.ax); o.ring.setAttribute('cy', o.ay); o.ring.setAttribute('r', 6 + Math.sin(now / 260) * 1.2); o.dot.setAttribute('cx', o.ax); o.dot.setAttribute('cy', o.ay);
+      });
       renderer.render(scene, cam);
-    })(performance.now());
+    }
+    requestAnimationFrame(frame);
   }).catch(() => { host.innerHTML = `<img src="data:image/webp;base64,${CASTTHUMB}" alt="The cast">`; });
 }
-
 
 function openWin(p){
   closeWin();
